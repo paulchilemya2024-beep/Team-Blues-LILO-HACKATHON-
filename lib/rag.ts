@@ -55,6 +55,7 @@ function itemText(item: KnowledgeItem): string {
 
 export function retrieveKnowledge(query: string, limit = 4) {
   const queryTokens = tokenize(query);
+  const normalized = query.trim().toLowerCase();
   return knowledgeBase
     .map((item) => {
       const itemTokens = tokenize(itemText(item));
@@ -62,7 +63,8 @@ export function retrieveKnowledge(query: string, limit = 4) {
         (total, token) => total + (itemTokens.has(token) ? 1 : 0),
         0
       );
-      return { item, score };
+      const exactTitle = item.title.toLowerCase() === normalized;
+      return { item, score: exactTitle ? score + 10 : score };
     })
     .filter(({ score }) => score > 0)
     .sort((left, right) => right.score - left.score)

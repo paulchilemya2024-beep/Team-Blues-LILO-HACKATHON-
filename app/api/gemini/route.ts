@@ -14,10 +14,18 @@ const WALKTHROUGH_SCHEMA = `{
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Expected a JSON object.' }, { status: 400 });
+    }
     const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
     const mode = body.mode === 'walkthrough' ? 'walkthrough' : 'followup';
     const context = typeof body.context === 'string' ? body.context : '';
+
+    const title = typeof body.problemTitle === 'string' ? body.problemTitle.trim() : '';
+    if (prompt.length > 12000 || context.length > 8000 || title.length > 200) {
+      return NextResponse.json({ error: 'Please shorten the request.' }, { status: 400 });
+    }
 
     if (!prompt) {
       return NextResponse.json(
@@ -33,7 +41,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const retrieved = retrieveKnowledge(prompt);
+    const retrieved = retrieveKnowledge(mode === "followup" && title ? title : prompt);
     const knowledgeContext = formatKnowledgeContext(retrieved);
     const ai = getGeminiClient();
 
@@ -43,7 +51,7 @@ export async function POST(request: Request) {
         : `You are a patient technical interview tutor. Answer the follow-up in 2-5 concise sentences. Use the supplied problem context, but do not invent facts. Plain text only.\n\nProblem context:\n${context}\n\nRelevant local examples:\n${knowledgeContext}\n\nFollow-up question:\n${prompt}`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.6-flash',
       contents: input,
     });
 

@@ -1,6 +1,7 @@
 import type { SessionState, UserProfile } from '@/types';
 
-function keyFor(problemId: string): string {
+function keyFor(problemId: string, review = false): string {
+  if (review) return "codeguide_replay_" + problemId;
   return `codeguide_session_${problemId}`;
 }
 
@@ -21,20 +22,20 @@ export function defaultSession(problemId: string): SessionState {
   };
 }
 
-export function saveSession(state: SessionState): void {
+export function saveSession(state: SessionState, review = false): void {
   if (!isBrowser()) return;
   try {
     const payload = { ...state, lastUpdated: new Date().toISOString() };
-    localStorage.setItem(keyFor(state.problemId), JSON.stringify(payload));
+    localStorage.setItem(keyFor(state.problemId, review), JSON.stringify(payload));
   } catch {
     // Storage full or unavailable — sessions are best-effort in guest mode.
   }
 }
 
-export function loadSession(problemId: string): SessionState | null {
+export function loadSession(problemId: string, review = false): SessionState | null {
   if (!isBrowser()) return null;
   try {
-    const raw = localStorage.getItem(keyFor(problemId));
+    const raw = localStorage.getItem(keyFor(problemId, review));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SessionState;
     if (!parsed || parsed.problemId !== problemId) return null;

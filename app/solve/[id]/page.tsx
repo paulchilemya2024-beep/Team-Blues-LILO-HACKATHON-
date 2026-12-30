@@ -50,7 +50,10 @@ export default function SolvePage() {
 
   useEffect(() => {
     const existing = loadSession(id);
-    if (existing) setSession(existing);
+    const reviewing = new URLSearchParams(window.location.search).has('review');
+    if (reviewing) {
+      setSession(defaultSession(id));
+    } else if (existing) setSession(existing);
     setHydrated(true);
     if (id) {
       try {
@@ -62,7 +65,9 @@ export default function SolvePage() {
   }, [id]);
 
   useEffect(() => {
-    if (hydrated) saveSession(session);
+    if (hydrated && session.problemId === id && !new URLSearchParams(window.location.search).has('review')) {
+      saveSession(session);
+    }
   }, [session, hydrated]);
 
   useEffect(() => {
@@ -130,8 +135,10 @@ export default function SolvePage() {
 
   function handleComplete() {
     markProblemComplete(id);
+    const review = new URLSearchParams(window.location.search).has('review');
+    saveSession({ ...session, isCompleted: true }, review);
     setSession((s) => ({ ...s, isCompleted: true }));
-    router.push(`/summary/${id}`);
+    router.push(`/summary/${id}${review ? "?review=1" : ""}`);
   }
 
   if (!problem) {

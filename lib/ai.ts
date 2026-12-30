@@ -53,6 +53,7 @@ export async function askTutor(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         prompt: question,
+        problemTitle: context.problemTitle,
         context: contextPrompt,
       }),
     });

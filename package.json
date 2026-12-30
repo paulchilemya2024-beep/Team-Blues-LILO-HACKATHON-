@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node scripts/verify-acceptance.mjs",
+    "test": "node scripts/verify-acceptance.mjs && node --test scripts/review.test.mjs scripts/retrieval.test.mjs",
     "keg": "node scripts/keg.mjs"
   },
   "dependencies": {

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { ReviewQueue } from '@/components/Review';
 import Navbar from '@/components/Navbar';
 import HeroMiniDemo from '@/components/HeroMiniDemo';
 import ProblemCard from '@/components/ProblemCard';
@@ -155,6 +156,7 @@ export default function LandingPage() {
         </section>
 
         {/* FEATURES */}
+        <ReviewQueue problems={allProblems} />
         <section id="how-it-works" className="mt-14 sm:mt-20">
           <span className="font-mono text-xs text-[#38bdf8]">[METHODOLOGY]</span>
           <h2 className="font-serif font-semibold text-2xl sm:text-3xl text-[#f3f1eb] mt-1">

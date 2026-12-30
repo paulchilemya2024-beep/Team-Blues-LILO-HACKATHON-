@@ -16,10 +16,16 @@
 ### Core Pillars
 - **Socratic Discovery over Answer Spoiling:** Five structured learning stages (Understand, Think, Approach, Complexity, Tradeoffs) with progressive hint unlocks.
 - **The "Academic Hacker" Aesthetic:** 100% solid surfaces (`#12151c`, `#191e28`), tactile warm ivory paper cards (`#f6f3ec`), sharp rectangular monospaced badges (`[TIME: O(n)]`, `[Easy]`), and high contrast reading typography. Zero glassmorphism, zero rounded pills, zero sparkle emojis.
-- **Local RAG + Live Gemini Intelligence:** Every problem query is scored against a local vector/token index of 54 curated FAANG interview problems and passed to Google Gemini 3.6 Flash for grounded, hallucination-free mentorship.
+- **Local RAG + Live Gemini Intelligence:** Every problem query is scored against a local vector/token index of 54 curated FAANG interview problems and passed to Google Gemini 3.6 Flash for grounded, source-grounded mentorship.
 - **Guest-First Resilience:** Instant access without mandatory login; local storage keeps sessions alive, with optional Supabase cloud synchronization.
 
 ---
+
+### Practice queue
+
+After completing a catalog problem, rate recall on the summary page. Forgot schedules a retry in 10 minutes. Needed hints starts at one day, Recalled at three, and Fluent at seven. Subsequent intervals grow by 1.2, 2 or 3 times, capped at 90 days. The home queue sorts by due time. A review starts with a fresh workspace and keeps the original notes intact. Schedules are local to the browser.
+
+Run `npm test` with Node 24 to check the existing acceptance suite, scheduling, storage isolation and retrieval. The retrieval check uses the catalog's own titles and prompts. It measures lookup consistency, not answer quality or generalization to unseen questions. Follow-ups use the active problem title to retrieve context. Set `GEMINI_MODEL` on the server to override the default model.
 
 ## 2. System Architecture & Stack Diagram
 

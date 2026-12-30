@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { RecallRating } from '@/components/Review';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CodeBlock from '@/components/CodeBlock';
@@ -21,7 +22,7 @@ export default function SummaryPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setSession(loadSession(id));
+    setSession(loadSession(id, new URLSearchParams(window.location.search).has('review')));
   }, [id]);
 
   const markdown = useMemo(() => {
@@ -217,6 +218,7 @@ export default function SummaryPage() {
             </Link>
           )}
         </div>
+      {problem && session?.isCompleted && <RecallRating key={id} id={id} />}
       </main>
       <Footer />
     </div>
